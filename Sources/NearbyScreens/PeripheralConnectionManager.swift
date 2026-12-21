@@ -53,6 +53,7 @@ final class PeripheralConnectionManager {
 
   func disconnectUnavailable(_ selected: Peripheral) async {
     guard peripheral === selected else { return }
+    error = nil
     let requestID = attempt
     let central = self.central
     let (failure, _, accepted) = await mightFail {
@@ -81,19 +82,19 @@ final class PeripheralConnectionManager {
     if let previous {
       let central = self.central
       let (failure, _, accepted) = await mightFail { try await central.requestDisconnection(from: previous) }
-      guard attempt == nil, !accepted else { return }
+      guard peripheral === previous, attempt == nil, !accepted else { return }
       error = failure
     }
   }
 
   func observe(_ requestID: UUID?) async {
     guard !Task.isCancelled, requestID == request else { return }
-    error = nil
     guard let requestID else {
       device = nil
       if central.bleState.current != .poweredOn { peripheral = nil }
       return
     }
+    error = nil
     guard let identifier = savedIdentifier else { return }
     let central = self.central
     let (lookupError, retrieved, succeeded) = await mightFail {
@@ -109,6 +110,14 @@ final class PeripheralConnectionManager {
       return
     }
     peripheral = selected
+    // Selecting the same device again can race the previous disconnect.
+    // Only a new request waits here. A later drop still needs an explicit retry.
+    if selected.connectionState.current == .disconnecting {
+      for await state in selected.connectionState.latestValues {
+        if state != .disconnecting { break }
+      }
+      guard !Task.isCancelled, requestID == request else { return }
+    }
     // A window can open after connection or restoration. Start work only if needed.
     switch selected.connectionState.current {
     case .disconnected, .failedToConnect:

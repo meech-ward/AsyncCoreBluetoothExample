@@ -1,6 +1,6 @@
 # Nearby
 
-**Release candidate** · The versioned installation instructions below apply after 2.0.0 ships. CI tests unpublished dependencies using temporary local tags on the runner. Cloning this branch alone requires those dependencies to have been released.
+**Release candidate** · The versioned installation instructions below apply after 2.0.0 ships. To try Nearby now, clone `release/2.x` of [AsyncObservable](https://github.com/meech-ward/AsyncObservable/tree/release/2.x), [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x) and this app into sibling directories with their repository names. In these temporary copies, replace the AsyncObservable dependency in the Bluetooth manifest with `.package(path: "../AsyncObservable")` and the Bluetooth dependency in this app’s manifest with `.package(path: "../AsyncCoreBluetooth")`. Leave other dependencies as written. Run `swift test` in the app directory or open the Xcode project below. CI uses temporary tags on the runner to test the version requirements.
 
 A SwiftUI example for iPhone, iPad and Mac. Connect to a NimBLE board, switch heart rate notifications on or off and send an LED command. Open two windows on Mac to see how they share the device and one Bluetooth manager.
 
@@ -19,11 +19,11 @@ Use **Disconnect** to end the shared connection. Choose **Reconnect** to try aga
 
 The [app settings](Nearby.xcconfig) include a Bluetooth purpose string. The [Mac entitlements](Nearby.entitlements) grant the sandboxed app Bluetooth access. The Mac build uses local signing.
 
-The project targets iOS 18 and macOS 15. We tested the screen code on an iPhone Air and an Apple Silicon Mac with Xcode 27.1. Check the earliest OS versions you ship on your own devices, especially if you change dependencies.
+The project targets iOS 18 and macOS 15. We exercised the original session model on an iPhone Air and an Apple Silicon Mac with Xcode 27.1. The subsequent retry and view lifetime fixes have only been checked offline. Check the earliest OS versions you ship on your own devices, especially if you change dependencies.
 
 ## Board profile
 
-The picker filters by the name `NimBLE_GATT`, since this sample board can omit its service UUIDs from advertisements. Device discovery checks the required attributes after connection. Only choose a board you recognize.
+This board can omit service UUIDs from advertisements. The picker matches `NimBLE_GATT` against the name Core Bluetooth reports for the peripheral. A missing or cached name can hide a board even when its advertisement carries the expected local name. Use `scanForAdvertisements` to filter on the advertised name itself. Device discovery checks the required attributes after connection. Only choose a board you recognize.
 
 | Service | Characteristic | Operation |
 | --- | --- | --- |

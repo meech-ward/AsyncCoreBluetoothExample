@@ -45,7 +45,7 @@ struct DeviceView: View {
       .task {
         for await _ in peripheral.services.latestValues {
           guard !Task.isCancelled, let device = connectionManager.device,
-            device.heartRate === heartRateMeasurementCharacteristic,
+            device.controls === controls,
             device.connection.isCurrent
           else { return }
           if !heartRateMeasurementCharacteristic.isValid || !ledControlCharacteristic.isValid {

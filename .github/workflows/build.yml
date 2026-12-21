@@ -39,7 +39,7 @@ jobs:
             } >> "$GITHUB_ENV"
           }
           preview AsyncObservable d4a9dda21083a9092e69b1c1f328be8296bb927d 0
-          preview AsyncCoreBluetooth e0272f1ca29aceb9283de188cf30545482cc224c 1
+          preview AsyncCoreBluetooth ba470615aa5006c5bf13a67997d0faa1d86ee50a 1
           echo "GIT_CONFIG_COUNT=2" >> "$GITHUB_ENV"
       - run: swift format lint --strict --configuration .swift-format --recursive Package.swift Sources Tests
       - run: swift test
@@ -58,7 +58,7 @@ jobs:
           from pathlib import Path
           expected = {
               "AsyncObservable": "d4a9dda21083a9092e69b1c1f328be8296bb927d",
-              "AsyncCoreBluetooth": "e0272f1ca29aceb9283de188cf30545482cc224c",
+              "AsyncCoreBluetooth": "ba470615aa5006c5bf13a67997d0faa1d86ee50a",
           }
           for lock in ['Package.resolved', 'AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved']:
               pins = {p["identity"]: p for p in json.loads(Path(lock).read_text())["pins"]}

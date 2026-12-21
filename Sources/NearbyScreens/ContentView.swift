@@ -20,8 +20,8 @@ struct ContentView: View {
           heartRateMeasurementCharacteristic: device.heartRate,
           ledControlCharacteristic: device.led
         )
-        // A new GATT session has independent control state.
-        .id(device.heartRate.id)
+        // Either service can be replaced while the other stays valid.
+        .id(ObjectIdentifier(device.controls))
       }
       else {
         ConnectionManagerView(centralManager: central, connectionManager: connectionManager)
