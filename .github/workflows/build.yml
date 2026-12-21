@@ -1,0 +1,30 @@
+name: AsyncCoreBluetoothExample
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+env:
+  NEARBY_STRICT: "1"
+
+jobs:
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the selected Xcode and Swift compiler
+        run: |
+          xcodebuild -version
+          xcrun swift --version | tee "$RUNNER_TEMP/compiler.txt"
+          grep -F "Swift version 6.4" "$RUNNER_TEMP/compiler.txt"
+      - run: swift format lint --strict --configuration .swift-format --recursive Package.swift Sources Tests
+      - run: swift test
+      - name: Build the signed Mac app and the iOS Simulator app
+        run: |
+          for target in macOS "iOS Simulator"; do
+            xcodebuild -project AsyncCoreBluetoothExample.xcodeproj -scheme NearbyExample \
+              -configuration Release -destination "generic/platform=$target" \
+              -derivedDataPath "$RUNNER_TEMP/Nearby" -quiet build
+          done
