@@ -1,5 +1,7 @@
 # Nearby
 
+**Release candidate** · The versioned installation instructions below apply after 2.0.0 ships. CI tests unpublished dependencies using temporary local tags on the runner. Cloning this branch alone requires those dependencies to have been released.
+
 A SwiftUI example for iPhone, iPad and Mac. Connect to a NimBLE board, switch heart rate notifications on or off and send an LED command. Open two windows on Mac to see how they share the device and one Bluetooth manager.
 
 The [package](Package.swift) uses AsyncCoreBluetooth from 2.0.0 and MightFail from 0.3.0. The app uses the plain library products and does not require enabling macros.
