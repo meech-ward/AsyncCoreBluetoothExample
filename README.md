@@ -1,44 +1,55 @@
 # Nearby
 
-**Release candidate** · The versioned installation instructions below apply after 2.0.0 ships. To try Nearby now, clone `release/2.x` of [AsyncObservable](https://github.com/meech-ward/AsyncObservable/tree/release/2.x), [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x) and this app into sibling directories with their repository names. In these temporary copies, replace the AsyncObservable dependency in the Bluetooth manifest with `.package(path: "../AsyncObservable")` and the Bluetooth dependency in this app’s manifest with `.package(path: "../AsyncCoreBluetooth")`. Leave other dependencies as written. Run `swift test` in the app directory or open the Xcode project below. CI uses temporary tags on the runner to test the version requirements.
+**Release candidate** · The versioned installation instructions below apply after 2.0.0 ships. For now, clone `release/2.x` of this app, [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x) and [AsyncObservable](https://github.com/meech-ward/AsyncObservable/tree/release/2.x) as siblings. In these temporary copies, replace the Bluetooth dependency in the app’s `Package.swift` with `.package(path: "../AsyncCoreBluetooth")` and the AsyncObservable dependency in the Bluetooth package with `.package(path: "../AsyncObservable")`. Keep the other dependencies.
 
-A SwiftUI example for iPhone, iPad and Mac. Connect to a NimBLE board, switch heart rate notifications on or off and send an LED command. Open two windows on Mac to see how they share the device and one Bluetooth manager.
+Open two windows on a Mac. Connect to a Bluetooth board in one, turn on heart rate readings in the other, then disconnect. Both windows share a single connection.
 
-The [package](Package.swift) uses AsyncCoreBluetooth from 2.0.0 and MightFail from 0.3.0. The app uses the plain library products and does not require enabling macros.
-
-**Coming from the earlier standalone example?** Nearby uses a new bundle identifier. The earlier example stored several device IDs in `deviceUUIDs`. Nearby remembers a single selection in `connectedDeviceId`. Select your device again on first use. If adapting this for an existing app, preserve its list and let the user choose which device to reconnect.
+Nearby is a SwiftUI example for [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth). It runs on Mac, iPhone and iPad. For a single recording screen, start with [Workout](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x/Examples/Workout).
 
 ## Run the app
 
-1. Use Xcode with Swift 6.4 and open [AsyncCoreBluetoothExample.xcodeproj](AsyncCoreBluetoothExample.xcodeproj).
-2. Select the **NearbyExample** scheme. Choose My Mac on macOS 15 or newer, or a physical iPhone or iPad running iOS 18 or newer. For a physical iOS device, select your team and a unique bundle identifier in Signing & Capabilities.
-3. Run the app and choose **Start Scanning**. Allow Bluetooth access, then select your board. No device is required to open the initial screen.
-4. Turn on the heart rate switch to show the latest measurement. **Turn On** and **Turn Off** request an acknowledged write. The text reports the last acknowledged command. Only a separate device report could confirm the LED’s physical state.
+You can open the app without a board. For live readings and LED commands, use a BLE peripheral with [this profile](#board-profile).
 
-Use **Disconnect** to end the shared connection. Choose **Reconnect** to try again or **Remove Device** to forget the selection and return to the start screen. Choose **Start Scanning** to find another device. The app remembers the peripheral identifier on this computer or phone and tries to reconnect on the next launch. It does not enable background restoration.
+1. Open [AsyncCoreBluetoothExample.xcodeproj](AsyncCoreBluetoothExample.xcodeproj) in Xcode with Swift 6.4. The [package](Package.swift) uses AsyncCoreBluetooth from 2.0.0 and MightFail from 0.3.0. No macros are required.
+2. Choose **NearbyExample** and run on **My Mac** with macOS 15 or later. For an iPhone or iPad, use a physical device running iOS 18 or later and set your team and a unique bundle identifier in **Signing & Capabilities**.
+3. On first launch, choose **Start Scanning**, allow Bluetooth access and select your board. Check its identifier if several boards have the same name.
 
-The [app settings](Nearby.xcconfig) include a Bluetooth purpose string. The [Mac entitlements](Nearby.entitlements) grant the sandboxed app Bluetooth access. The Mac build uses local signing.
+## Things to try
 
-The project targets iOS 18 and macOS 15. We exercised the shared session model on an iPhone Air with an ESP32 peripheral sending synthetic heart rates. The checks cover disconnect, reconnect and reopening a window using two simulated window IDs. Check the actual window interactions and the earliest OS versions you ship on your own devices.
+| Try this | What to watch for | Where it happens |
+| --- | --- | --- |
+| Open a second window with ⌘N on Mac. | Each window navigates independently. They share one Bluetooth manager. | [ApplicationSession](Sources/NearbyScreens/ApplicationSession.swift) |
+| Scan in both windows and pick a board in one. | Both lists close on selection. Until then, the pickers share one scan. | [NearbySearch](Sources/NearbyScreens/NearbySearch.swift) |
+| Turn on the switch beside **Last reading**. | Both windows show the confirmed switch state and the latest heart rate. | [DeviceView](Sources/NearbyScreens/DeviceView.swift) |
+| Choose **Turn On** or **Turn Off**. | The app reports the last acknowledged LED command. Check the board to see whether the light changed. | [DeviceControls](Sources/NearbyScreens/DeviceControls.swift) |
+| Choose **Disconnect**. | Both windows offer **Reconnect**. Closing and reopening a window leaves the connection stopped. | [PeripheralConnectionManager](Sources/NearbyScreens/PeripheralConnectionManager.swift) |
+| Quit and open the app again. | Nearby tries the saved device on launch. Choose **Remove Device** from the disconnected screen to forget it. | [UserDefaults](Sources/NearbyScreens/UserDefaults.swift) |
+
+A fresh launch starts a new session. The app doesn’t enable background restoration. If you used the earlier standalone example, select your device again. Nearby has a new bundle identifier and saves one selection.
 
 ## Board profile
 
-This board can omit service UUIDs from advertisements. The picker matches `NimBLE_GATT` against the name Core Bluetooth reports for the peripheral. A missing or cached name can hide a board even when its advertisement carries the expected local name. Use `scanForAdvertisements` to filter on the advertised name itself. Device discovery checks the required attributes after connection. Only choose a board you recognize.
+Advertise as `NimBLE_GATT` and provide both services. A standard heart rate strap may lack the LED service. We tested the model with an ESP32-C6 sending synthetic heart rates and recording the LED command in firmware. No physical LED is required.
 
-| Service | Characteristic | Operation |
+| Service | Characteristic | What the board needs to do |
 | --- | --- | --- |
-| Heart Rate `180D` | Heart Rate Measurement `2A37` | Notifications with flags followed by 8-bit or little-endian 16-bit BPM |
-| Automation IO `1815` | `00001525-1212-EFDE-1523-785FEABCD123` | Write with response, one byte, 1 for on or 0 for off |
+| Heart Rate `180D` | Heart Rate Measurement `2A37` | Send updates when subscribed. Use a flags byte followed by an 8-bit BPM value if bit zero is clear, or a little-endian 16-bit BPM value if it’s set. |
+| Automation IO `1815` | `00001525-1212-EFDE-1523-785FEABCD123` | Accept writes with response. One byte, `1` for on and `0` for off. |
 
-A standard heart rate strap may lack the custom LED service. For another profile change [BLEIdentifiers](Sources/NearbyScreens/BLEIdentifiers.swift), [discovery](Sources/NearbyScreens/PeripheralConnectionManager.swift) and the relevant controls together.
+For a quick check, send the two bytes `00 48` in hex after the switch turns on. The app should display 72 BPM. Send `01 33 01` to check the 16-bit path with 307 BPM.
 
-## What to look for
+**Board missing?** The board can omit service UUIDs from its advertisements. The [picker](Sources/NearbyScreens/ScanPeripheralsView.swift) filters by the name Core Bluetooth reports, which can be missing or cached. To filter by the advertised name itself, use `scanForAdvertisements`. For a different board, change [BLEIdentifiers](Sources/NearbyScreens/BLEIdentifiers.swift), [discovery](Sources/NearbyScreens/PeripheralConnectionManager.swift) and the controls together.
 
-- [NearbyExample](Sources/NearbyExample/NearbyExample.swift) owns one [ApplicationSession](Sources/NearbyScreens/ApplicationSession.swift) above the window group. Each window navigates independently. Selecting a device ends all open pickers.
-- [NearbySearch](Sources/NearbyScreens/NearbySearch.swift) shares one scan. The UI needs a list of unique devices, so it reads `peripheralsScanned.tracked`. Closing the last picker cancels its scan.
-- [DeviceControls](Sources/NearbyScreens/DeviceControls.swift) keeps the pending command separate from the observed notification state. If the board rejects a disable and the switch still looks on, choose **Re-enable notifications** to explicitly ask again.
-- [DeviceView](Sources/NearbyScreens/DeviceView.swift) displays the last reported value. A recorder that needs every packet should use the notification sequence instead.
+## Adapting the example
+
+Nearby uses [MightFail](https://github.com/might-fail/swift-might-fail) to handle errors in a `guard`. The user controls notifications through `setNotifyValue`. The view reads `heartRateMeasurementCharacteristic.value.tracked`. To record individual updates under that same switch, register `heartRateMeasurementCharacteristic.packets()` before enabling it. When a listening task should control notifications itself, use `peripheral.notifications(for:in:)`.
+
+For your host app, see the [Bluetooth purpose string](Nearby.xcconfig) and the [sandboxed Mac app’s Bluetooth entitlement](Nearby.entitlements).
 
 ## Verify without hardware
 
-From this directory, run `swift test` for the [window ownership](Tests/NearbyScreensTests/SharingTests.swift) and [packet decoding](Tests/NearbyScreensTests/ReadingTests.swift) tests. Use `swift build --product NearbyAppCheck` to compile the same app entry point from SwiftPM. Launch the Xcode app bundle to use the radio and its permission description.
+Run `swift test` for the [window ownership](Tests/NearbyScreensTests/SharingTests.swift) and [packet decoding](Tests/NearbyScreensTests/ReadingTests.swift) checks. Run `swift build --product NearbyAppCheck` to compile the app entry point from SwiftPM. Launch the Xcode app bundle to use Bluetooth.
+
+## License
+
+[MIT](LICENSE)

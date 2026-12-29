@@ -2,7 +2,9 @@ import AsyncCoreBluetooth
 import Observation
 import SwiftUI
 
-/// Keep one of these in the App, above the WindowGroup.
+/// Shares one Bluetooth manager and device selection across the app’s windows.
+///
+/// Store one session in the app and pass it to each window’s `NearbyRoot`.
 @MainActor @Observable
 public final class ApplicationSession {
   private(set) var windows: WindowSession?
@@ -13,6 +15,7 @@ public final class ApplicationSession {
     return WindowSession(PeripheralConnectionManager(central: central))
   }
 
+  /// Create a session. The first window prepares the shared manager.
   public init() {}
 
   func prepare() async {
@@ -22,11 +25,14 @@ public final class ApplicationSession {
   }
 }
 
+/// The content of one window, with its own navigation and the app’s shared connection.
 @MainActor public struct NearbyRoot: View {
   private let session: ApplicationSession
 
+  /// Use the session owned by the app so that opening a window keeps the current connection.
   public init(session: ApplicationSession) { self.session = session }
 
+  /// Show the device picker or selected device once the shared manager is ready.
   public var body: some View {
     if let windows = session.windows {
       ContentView(shared: windows)
