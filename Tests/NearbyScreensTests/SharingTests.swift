@@ -35,3 +35,23 @@ import Testing
   b.hide(right)
   #expect(a.count == 0)
 }
+
+@Test("A delayed Remove cannot forget a retry of the same saved device")
+@MainActor func removingAnEarlierAttempt() async throws {
+  let name = UUID().uuidString
+  let defaults = try #require(UserDefaults(suiteName: name))
+  defer { defaults.removePersistentDomain(forName: name) }
+  let saved = UUID()
+  defaults.connectedDeviceID = saved
+  let model = PeripheralConnectionManager(central: await CentralManager(), defaults: defaults)
+  let earlier = model.attempt
+
+  model.retry(earlier)
+  await model.removeDevice(for: earlier)
+  #expect(model.savedIdentifier == saved)
+  #expect(defaults.connectedDeviceID == saved)
+
+  await model.removeDevice(for: model.attempt)
+  #expect(model.savedIdentifier == nil)
+  #expect(defaults.connectedDeviceID == nil)
+}

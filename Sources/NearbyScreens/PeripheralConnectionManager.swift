@@ -23,7 +23,15 @@ final class PeripheralConnectionManager {
   private(set) var peripheral: Peripheral?
   private(set) var device: Device?
   private(set) var error: Error?
-  private var attempt: UUID? = UUID()
+
+  // A delayed Remove also needs to distinguish two visits to the disconnected screen.
+  enum Attempt: Equatable {
+    case active(UUID)
+    case stopped(UUID)
+  }
+
+  private(set) var attempt = Attempt.active(UUID())
+  private var stopping: Set<UUID> = []
 
   init(central: CentralManager, defaults: UserDefaults = .standard) {
     self.central = central
@@ -32,10 +40,20 @@ final class PeripheralConnectionManager {
     savedIdentifier = defaults.connectedDeviceID
   }
 
+  // After power loss the handle can be gone even though Disconnect is still in effect.
+  var displayedConnectionState: PeripheralConnectionState? {
+    if let peripheral { return peripheral.connectionState.tracked }
+    guard savedIdentifier != nil, case .stopped = attempt else { return nil }
+    return .disconnected(nil)
+  }
+
   /// SwiftUI owns the connection observer. A retry replaces the previous task.
   var request: UUID? {
-    guard central.bleState.tracked == .poweredOn, savedIdentifier != nil else { return nil }
-    return attempt
+    guard central.bleState.tracked == .poweredOn, let savedIdentifier,
+      !stopping.contains(savedIdentifier)
+    else { return nil }
+    guard case .active(let id) = attempt else { return nil }
+    return id
   }
 
   func select(_ peripheral: Peripheral) {
@@ -45,33 +63,55 @@ final class PeripheralConnectionManager {
     reconnect()
   }
 
+  func retry(_ displayed: Attempt) {
+    guard attempt == displayed, device?.connection.isCurrent != true else { return }
+    reconnect()
+  }
+
   func reconnect() {
     device = nil
     error = nil
-    attempt = UUID()
+    attempt = .active(UUID())
   }
 
-  func disconnectUnavailable(_ selected: Peripheral) async {
-    guard peripheral === selected else { return }
+  func disconnectUnavailable(_ selected: Peripheral, for displayed: Attempt) async {
+    guard attempt == displayed, peripheral === selected else { return }
     error = nil
-    let requestID = attempt
     let central = self.central
-    let (failure, _, accepted) = await mightFail {
+    let (failure, submitted) = await mightFail {
       try await Self.disconnectIfStillUnavailable(selected, on: central)
     }
-    guard peripheral === selected, attempt == requestID, !accepted else { return }
-    error = failure
+    guard peripheral === selected, attempt == displayed else { return }
+    guard let submitted else {
+      error = failure
+      return
+    }
+    // An accepted stop must survive the last window closing and reopening.
+    if submitted { attempt = .stopped(UUID()) }
   }
 
   // A delayed button action must leave a newer, usable connection alone.
   @BluetoothActor
-  private static func disconnectIfStillUnavailable(_ selected: Peripheral, on central: CentralManager) throws {
-    guard selected.connectionState.current == .unavailable else { return }
+  private static func disconnectIfStillUnavailable(_ selected: Peripheral, on central: CentralManager) throws -> Bool {
+    guard selected.connectionState.current == .unavailable else { return false }
     try central.requestDisconnection(from: selected)
+    return true
   }
 
-  func stop(remove: Bool = false) async {
-    attempt = nil
+  func disconnect(_ controls: DeviceControls) async {
+    guard let device, device.controls === controls, device.connection.isCurrent else { return }
+    await stop(remove: false)
+  }
+
+  func removeDevice(for displayed: Attempt) async {
+    guard attempt == displayed else { return }
+    await stop(remove: true)
+  }
+
+  private func stop(remove: Bool) async {
+    let connection = remove ? nil : device?.connection
+    let stopped = Attempt.stopped(UUID())
+    attempt = stopped
     device = nil
     error = nil
     let previous = peripheral
@@ -79,12 +119,26 @@ final class PeripheralConnectionManager {
       peripheral = nil
       savedIdentifier = nil
     }
-    if let previous {
-      let central = self.central
-      let (failure, _, accepted) = await mightFail { try await central.requestDisconnection(from: previous) }
-      guard peripheral === previous, attempt == nil, !accepted else { return }
-      error = failure
+    // A rapid reselection must wait for submission, then observe() waits for the radio.
+    guard let previous, stopping.insert(previous.identifier).inserted else { return }
+    defer { stopping.remove(previous.identifier) }
+    let central = self.central
+    let (failure, _, accepted) = await mightFail {
+      try await Self.disconnect(previous, ifCurrent: connection, on: central)
     }
+    guard peripheral === previous, attempt == stopped, !accepted else { return }
+    error = failure
+  }
+
+  // Recheck the connection on the same actor that accepts the radio command.
+  @BluetoothActor
+  private static func disconnect(
+    _ selected: Peripheral,
+    ifCurrent connection: Peripheral.Connection?,
+    on central: CentralManager
+  ) throws {
+    if let connection, !connection.isCurrent { return }
+    try central.requestDisconnection(from: selected)
   }
 
   func observe(_ requestID: UUID?) async {
@@ -97,11 +151,11 @@ final class PeripheralConnectionManager {
     error = nil
     guard let identifier = savedIdentifier else { return }
     let central = self.central
-    let (lookupError, retrieved, succeeded) = await mightFail {
+    let (lookupError, retrieved) = await mightFail {
       try await central.retrievePeripheral(withIdentifier: identifier)
     }
     guard !Task.isCancelled, requestID == request else { return }
-    guard succeeded else {
+    guard let retrieved else {
       error = lookupError
       return
     }

@@ -192,7 +192,7 @@ struct DeviceView: View {
   private var disconnectButton: some View {
     Button {
       Task {
-        await connectionManager.stop()
+        await connectionManager.disconnect(controls)
       }
     } label: {
       HStack {

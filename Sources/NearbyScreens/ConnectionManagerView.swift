@@ -38,8 +38,9 @@ struct ConnectionManagerView: View {
     }
     else {
       withBluetooth {
+        let attempt = connectionManager.attempt
         ConnectingToPeripheralView(connectionManager: connectionManager) {
-          Task { await connectionManager.stop(remove: true) }
+          Task { await connectionManager.removeDevice(for: attempt) }
         }
       }
     }

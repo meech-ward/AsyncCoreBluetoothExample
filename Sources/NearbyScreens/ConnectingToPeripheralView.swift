@@ -25,8 +25,7 @@ struct ConnectingToPeripheralView: View {
 
   @ViewBuilder
   private var connectionStateView: some View {
-    let peripheral = connectionManager.peripheral
-    let state = peripheral?.connectionState.tracked
+    let state = connectionManager.displayedConnectionState
     if state != .unavailable, let error = connectionManager.error {
       statusView(
         icon: "exclamationmark.triangle",
@@ -36,7 +35,7 @@ struct ConnectingToPeripheralView: View {
       )
       reconnectButton
     }
-    else if let state, let peripheral {
+    else if let state {
       switch state {
       case .unavailable:
         statusView(
@@ -45,8 +44,11 @@ struct ConnectingToPeripheralView: View {
           message: connectionManager.error?.localizedDescription ?? "Disconnect, then reconnect to continue.",
           color: .orange
         )
-        Button("Disconnect") {
-          Task { await connectionManager.disconnectUnavailable(peripheral) }
+        if let peripheral = connectionManager.peripheral {
+          let attempt = connectionManager.attempt
+          Button("Disconnect") {
+            Task { await connectionManager.disconnectUnavailable(peripheral, for: attempt) }
+          }
         }
       case .disconnected(let cBError):
         statusView(
@@ -117,8 +119,9 @@ struct ConnectingToPeripheralView: View {
   }
 
   private var reconnectButton: some View {
-    Button {
-      connectionManager.reconnect()
+    let attempt = connectionManager.attempt
+    return Button {
+      connectionManager.retry(attempt)
     } label: {
       Label("Reconnect", systemImage: "arrow.clockwise")
         .padding(.vertical, 8)

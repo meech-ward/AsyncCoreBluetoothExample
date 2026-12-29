@@ -19,7 +19,7 @@ Use **Disconnect** to end the shared connection. Choose **Reconnect** to try aga
 
 The [app settings](Nearby.xcconfig) include a Bluetooth purpose string. The [Mac entitlements](Nearby.entitlements) grant the sandboxed app Bluetooth access. The Mac build uses local signing.
 
-The project targets iOS 18 and macOS 15. We exercised the original session model on an iPhone Air and an Apple Silicon Mac with Xcode 27.1. The subsequent retry and view lifetime fixes have only been checked offline. Check the earliest OS versions you ship on your own devices, especially if you change dependencies.
+The project targets iOS 18 and macOS 15. We exercised the shared session model on an iPhone Air with an ESP32 peripheral sending synthetic heart rates. The checks cover disconnect, reconnect and reopening a window using two simulated window IDs. Check the actual window interactions and the earliest OS versions you ship on your own devices.
 
 ## Board profile
 
