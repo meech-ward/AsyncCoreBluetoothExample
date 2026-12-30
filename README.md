@@ -1,7 +1,5 @@
 # Nearby
 
-**Release candidate** · The versioned installation instructions below apply after 2.0.0 ships. For now, clone `release/2.x` of this app, [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x) and [AsyncObservable](https://github.com/meech-ward/AsyncObservable/tree/release/2.x) as siblings. In these temporary copies, replace the Bluetooth dependency in the app’s `Package.swift` with `.package(path: "../AsyncCoreBluetooth")` and the AsyncObservable dependency in the Bluetooth package with `.package(path: "../AsyncObservable")`. Keep the other dependencies.
-
 Open two windows on a Mac. Connect to a Bluetooth board in one, turn on heart rate readings in the other, then disconnect. Both windows share a single connection.
 
 Nearby is a SwiftUI example for [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth). It runs on Mac, iPhone and iPad. For a single recording screen, start with [Workout](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x/Examples/Workout).
