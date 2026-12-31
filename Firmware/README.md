@@ -4,7 +4,7 @@ Use a **bare Seeed Studio XIAO ESP32-C6 with 4 MB of flash**. The board uses its
 
 ## Build and check
 
-From this directory, use a C++23 host compiler and Bash for the first two checks. The second needs AddressSanitizer and UndefinedBehaviorSanitizer support. For the firmware, activate ESP-IDF with its matching ESP32-C6 tools and Python environment in the same shell. The tested release is **ESP-IDF 6.1.1** with RISC-V GCC 15.2.0. The project keeps the SDK’s GNU C++26 mode.
+From this directory, use a C++23 host compiler and Bash for the first two checks. The second needs AddressSanitizer and UndefinedBehaviorSanitizer support. For the firmware, activate ESP-IDF with its matching ESP32-C6 tools and Python environment in the same shell. The tested release is [ESP-IDF 6.1.1](https://github.com/espressif/esp-idf/releases/tag/v6.1.1) with RISC-V GCC 15.2.0. The project keeps the SDK’s GNU C++26 mode.
 
 ```sh
 bash check.sh
@@ -44,7 +44,13 @@ idf.py -B .build/esp32c6 -DSDKCONFIG="$PWD/.build/esp32c6/sdkconfig" -p "${PORT:
 - [board.cpp](main/board.cpp) preloads GPIO15 high before enabling output. GPIO3 low enables the antenna switch and GPIO14 low selects the onboard antenna. Startup, disconnect and host reset request LED off. If that request fails at runtime, the board retries before advertising again.
 - On the first boot, the board stores a static random Bluetooth address in NVS under `nearby/address_v1`. An ordinary restart or application update that preserves NVS reuses it. Clearing NVS changes the identity. A malformed stored address or startup storage error stops initialization. No automatic erase occurs. A stable address cannot guarantee that a client retains its selection.
 
-## Read the evidence
+## Troubleshooting
+
+**The first number I saw was 73.** The screen shows the latest reading. To check individual packets, register a reader before enabling notifications. On a Mac the reader logged 72 before the controls logged confirmation that notifications were on. At the other end, the board can submit a final packet just before it processes unsubscribe and the app may never receive it.
+
+**An invalid LED command returned code 13.** Keep the error domain alongside the code. On macOS 26.7.5 and iOS 27.0.1, the board rejected `02` with ATT 19 (Value Not Allowed). Both clients reported `CBInternalErrorDomain` 13. Empty and two-byte writes produced `CBATTErrorDomain` 13 (Invalid Attribute Value Length). All three rejections left the previous LED command in effect. Avoid relying on a particular translation by Core Bluetooth.
+
+## Read the console
 
 USB rows start with `NEARBY`. On sync and connect, check the `elf` and `boot` identifiers. In the event rows, `us` is board time in microseconds. Group rows by `boot`, `conn` and `stream`. Watch `sub` for the active subscription. The `stream` number remains visible after it stops.
 

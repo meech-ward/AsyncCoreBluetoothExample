@@ -13,7 +13,7 @@ You can also use [another compatible peripheral](#board-profile) or open the app
 1. Open [AsyncCoreBluetoothExample.xcodeproj](AsyncCoreBluetoothExample.xcodeproj) in Xcode with Swift 6.4. The [package](Package.swift) uses AsyncCoreBluetooth from 2.0.0 and MightFail from 0.3.0. No macros are required.
 2. Choose **NearbyExample** and run on **My Mac** with macOS 15 or later. For an iPhone or iPad, use a physical device running iOS 18 or later and set your team and a unique bundle identifier in **Signing & Capabilities**.
 3. On first launch, choose **Start Scanning**, allow Bluetooth access and select **NimBLE_GATT**. Check its identifier if several boards have the same name.
-4. Turn on the switch beside **Last reading**. The XIAO starts at 72 BPM, then sends 73, 73, 75 and more, one reading per second. The repeated 73 is intentional. Choose **Turn On** and **Turn Off** to control the user LED.
+4. Turn on the switch beside **Last reading**. The XIAO sends a reading right away, then once a second. Its sequence starts with 72, 73, 73, 75. The repeated 73 is intentional. Choose **Turn On** and **Turn Off** to control the user LED.
 
 The XIAO accepts one connection at a time. Choose **Disconnect** on the Mac before trying the phone. If the switch is off, the last reading can still be visible.
 
@@ -41,11 +41,13 @@ For your own board, use `NimBLE_GATT` for both the advertised name and the GAP d
 
 For a quick check, send the two bytes `00 48` in hex after the switch turns on. The app should display 72 BPM. Send `01 33 01` to check the 16-bit path with 307 BPM.
 
+**Stuck on Connecting after erasing the board?** A normal restart keeps the XIAO’s Bluetooth address. A full erase gives it a new one. Choose **Remove Device** on the connecting screen, then scan and select it again.
+
 **Board missing?** Check that another device hasn’t connected. The XIAO advertises both services, but the app also works with boards that omit those UUIDs from advertisements. The [picker](Sources/NearbyScreens/ScanPeripheralsView.swift) filters by the name Core Bluetooth reports, which can be missing or cached. To filter by the advertised name itself, use `scanForAdvertisements`. For a different board, change [BLEIdentifiers](Sources/NearbyScreens/BLEIdentifiers.swift), [discovery](Sources/NearbyScreens/PeripheralConnectionManager.swift) and the controls together.
 
 ## Adapting the example
 
-Nearby uses [MightFail](https://github.com/might-fail/swift-might-fail) to handle errors in a `guard`. The user controls notifications through `setNotifyValue`. The view reads `heartRateMeasurementCharacteristic.value.tracked`. To record individual updates under that same switch, register `heartRateMeasurementCharacteristic.packets()` before enabling it. When a listening task should control notifications itself, use `peripheral.notifications(for:in:)`.
+Nearby uses [MightFail](https://github.com/might-fail/swift-might-fail) to handle errors in a `guard`. The user controls notifications through `setNotifyValue`. The view reads `heartRateMeasurementCharacteristic.value.tracked`. To record individual updates under that same switch, register `heartRateMeasurementCharacteristic.packets()` before enabling it. The first packet can arrive before the app confirms that notifications are on. When a listening task should control notifications itself, use `peripheral.notifications(for:in:)`.
 
 For your host app, see the [Bluetooth purpose string](Nearby.xcconfig) and the [sandboxed Mac app’s Bluetooth entitlement](Nearby.entitlements).
 
