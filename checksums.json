@@ -1,0 +1,9 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "bootloader.bin": "5f2253ef5406b72dd6fae1af5648fdfb27c333120e7a33b4a6acc908545d7349",
+    "partition-table.bin": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "nearby.bin": "8807563c287ffc4494c7e837d7d3fbbc0852ff8feb7a8f172a1d11af07c245e0",
+    "manifest.json": "4d4acc393c2a54f118bc9b842df15e954b8e81c0fed9b8cfd488daa9ae6444a1"
+  }
+}
