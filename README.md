@@ -1,16 +1,21 @@
 # Nearby
 
-Open two windows on a Mac. Connect to a Bluetooth board in one, turn on heart rate readings in the other, then disconnect. Both windows share a single connection.
+Open two windows on a Mac. Connect to a Bluetooth board in one, turn on heart rate readings in the other, then light the LED on the board. Both windows share a single connection.
 
 Nearby is a SwiftUI example for [AsyncCoreBluetooth](https://github.com/meech-ward/AsyncCoreBluetooth). It runs on Mac, iPhone and iPad. For a single recording screen, start with [Workout](https://github.com/meech-ward/AsyncCoreBluetooth/tree/release/2.x/Examples/Workout).
 
 ## Run the app
 
-You can open the app without a board. For live readings and LED commands, use a BLE peripheral with [this profile](#board-profile).
+For the full example, [flash the included firmware](Firmware/README.md) on a spare **Seeed Studio XIAO ESP32-C6 (4 MB)**. Flashing replaces its firmware. The board generates synthetic readings and uses its built-in LED. All you need is the board and a USB data cable.
+
+You can also use [another compatible peripheral](#board-profile) or open the app without a board. Building the app requires only Xcode.
 
 1. Open [AsyncCoreBluetoothExample.xcodeproj](AsyncCoreBluetoothExample.xcodeproj) in Xcode with Swift 6.4. The [package](Package.swift) uses AsyncCoreBluetooth from 2.0.0 and MightFail from 0.3.0. No macros are required.
 2. Choose **NearbyExample** and run on **My Mac** with macOS 15 or later. For an iPhone or iPad, use a physical device running iOS 18 or later and set your team and a unique bundle identifier in **Signing & Capabilities**.
-3. On first launch, choose **Start Scanning**, allow Bluetooth access and select your board. Check its identifier if several boards have the same name.
+3. On first launch, choose **Start Scanning**, allow Bluetooth access and select **NimBLE_GATT**. Check its identifier if several boards have the same name.
+4. Turn on the switch beside **Last reading**. The XIAO starts at 72 BPM, then sends 73, 73, 75 and more, one reading per second. The repeated 73 is intentional. Choose **Turn On** and **Turn Off** to control the user LED.
+
+The XIAO accepts one connection at a time. Choose **Disconnect** on the Mac before trying the phone. If the switch is off, the last reading can still be visible.
 
 ## Things to try
 
@@ -27,7 +32,7 @@ A fresh launch starts a new session. The app doesn’t enable background restora
 
 ## Board profile
 
-Advertise as `NimBLE_GATT` and provide both services. A standard heart rate strap may lack the LED service. We tested the model with an ESP32-C6 sending synthetic heart rates and recording the LED command in firmware. No physical LED is required.
+For your own board, use `NimBLE_GATT` for both the advertised name and the GAP device name. Provide both services. A standard heart rate strap may lack the LED service.
 
 | Service | Characteristic | What the board needs to do |
 | --- | --- | --- |
@@ -36,7 +41,7 @@ Advertise as `NimBLE_GATT` and provide both services. A standard heart rate stra
 
 For a quick check, send the two bytes `00 48` in hex after the switch turns on. The app should display 72 BPM. Send `01 33 01` to check the 16-bit path with 307 BPM.
 
-**Board missing?** The board can omit service UUIDs from its advertisements. The [picker](Sources/NearbyScreens/ScanPeripheralsView.swift) filters by the name Core Bluetooth reports, which can be missing or cached. To filter by the advertised name itself, use `scanForAdvertisements`. For a different board, change [BLEIdentifiers](Sources/NearbyScreens/BLEIdentifiers.swift), [discovery](Sources/NearbyScreens/PeripheralConnectionManager.swift) and the controls together.
+**Board missing?** Check that another device hasn’t connected. The XIAO advertises both services, but the app also works with boards that omit those UUIDs from advertisements. The [picker](Sources/NearbyScreens/ScanPeripheralsView.swift) filters by the name Core Bluetooth reports, which can be missing or cached. To filter by the advertised name itself, use `scanForAdvertisements`. For a different board, change [BLEIdentifiers](Sources/NearbyScreens/BLEIdentifiers.swift), [discovery](Sources/NearbyScreens/PeripheralConnectionManager.swift) and the controls together.
 
 ## Adapting the example
 
@@ -47,6 +52,15 @@ For your host app, see the [Bluetooth purpose string](Nearby.xcconfig) and the [
 ## Verify without hardware
 
 Run `swift test` for the [window ownership](Tests/NearbyScreensTests/SharingTests.swift) and [packet decoding](Tests/NearbyScreensTests/ReadingTests.swift) checks. Run `swift build --product NearbyAppCheck` to compile the app entry point from SwiftPM. Launch the Xcode app bundle to use Bluetooth.
+
+To check the firmware logic and the bytes shared with Swift, run these from the repository root with Xcode and Python 3 installed.
+
+```sh
+bash Firmware/check.sh
+python3 Tests/Contract/check.py
+```
+
+The [packet examples](Tests/Contract/nearby-v1.json) exercise the firmware encoder, Swift decoder and LED command parser. Use a board to check Bluetooth delivery and the light itself.
 
 ## License
 

@@ -8,7 +8,7 @@ struct ScanPeripheralsView: View {
   @State private var identity = UUID()
 
   var body: some View {
-    // The board omits service UUIDs from advertising. Match its name here
+    // Some boards omit service UUIDs from advertising. Match the name here
     // and confirm the required characteristics during discovery.
     let central = search.central
     let matches = central.peripheralsScanned.tracked.filter { $0.name.tracked == BLEIdentifiers.name }

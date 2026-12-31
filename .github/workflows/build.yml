@@ -22,6 +22,10 @@ jobs:
           xcrun swift --version | tee "$RUNNER_TEMP/compiler.txt"
           grep -F "Swift version 6.4" "$RUNNER_TEMP/compiler.txt"
       - run: swift format lint --strict --configuration .swift-format --recursive Package.swift Sources Tests
+      - name: Check the C6 firmware on the host and decode its packets in Swift
+        run: |
+          bash Firmware/check.sh
+          python3 Tests/Contract/check.py
       - run: swift test
       - name: Build the signed Mac app and the iOS Simulator app
         run: |

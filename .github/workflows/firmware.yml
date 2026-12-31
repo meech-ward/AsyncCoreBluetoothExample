@@ -1,0 +1,37 @@
+name: Nearby firmware
+
+on:
+  push:
+    paths: ['Firmware/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['Firmware/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      IDF_VERSION: v6.1.1
+      IDF_SHA256: 07572e75dd4ea96aea493af1614f3314ea90c5e205259b485d2c809e8d45986d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ESP-IDF and its ESP32-C6 tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends flex bison gperf ninja-build ccache python3-venv libusb-1.0-0
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o sdk.zip "https://github.com/espressif/esp-idf/releases/download/$IDF_VERSION/esp-idf-$IDF_VERSION.zip"
+          echo "$IDF_SHA256  sdk.zip" | sha256sum -c -
+          unzip -q sdk.zip
+          "./esp-idf-$IDF_VERSION/install.sh" esp32c6
+      - name: Build and verify the 4 MB C6 image
+        run: |
+          source "$RUNNER_TEMP/esp-idf-$IDF_VERSION/export.sh"
+          test "$(idf.py --version)" = "ESP-IDF $IDF_VERSION"
+          bash Firmware/build.sh
