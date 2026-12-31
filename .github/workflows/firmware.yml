@@ -2,9 +2,9 @@ name: Nearby firmware
 
 on:
   push:
-    paths: ['Firmware/**', '.github/workflows/firmware.yml']
+    paths: ['Firmware/**', 'Installer/**', 'LICENSE', '.github/workflows/firmware.yml']
   pull_request:
-    paths: ['Firmware/**', '.github/workflows/firmware.yml']
+    paths: ['Firmware/**', 'Installer/**', 'LICENSE', '.github/workflows/firmware.yml']
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    # Match the build host architecture used for the board-tested ELF identity.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     env:
       IDF_VERSION: v6.1.1
@@ -35,3 +36,12 @@ jobs:
           source "$RUNNER_TEMP/esp-idf-$IDF_VERSION/export.sh"
           test "$(idf.py --version)" = "ESP-IDF $IDF_VERSION"
           bash Firmware/build.sh
+      - name: Stage the installer with the exact board-tested images
+        run: |
+          npm ci --prefix Installer --ignore-scripts --no-audit --no-fund
+          node --check Installer/install.js
+          node --check Installer/firmware.js
+          source "$RUNNER_TEMP/esp-idf-$IDF_VERSION/export.sh"
+          python3 Installer/build.py Firmware/.build/esp32c6 "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          sha256sum *.bin *.js index.html notices.txt

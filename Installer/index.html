@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfcf8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Install Nearby · XIAO ESP32-C6</title>
+  <link rel="icon" href="radio.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="install.js"></script>
+</head>
+<body>
+  <header>
+    <span class="brand"><img src="radio.svg" alt="" width="34" height="34">Nearby</span>
+    <a href="https://github.com/meech-ward/AsyncCoreBluetoothExample/tree/SOURCE_REF">View on GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="setup" aria-labelledby="title">
+      <div class="intro">
+        <p class="eyebrow">Bluetooth demo &nbsp;/&nbsp; 4 MB</p>
+        <h1 id="title">Install Nearby</h1>
+        <p class="lead">Turn a spare <strong>XIAO ESP32-C6</strong> into a Bluetooth heart rate simulator. Stream readings and control the built-in LED from your Mac or iPhone.</p>
+        <div class="task" aria-live="polite" aria-atomic="true">
+          <h2 id="state">Loading the installer…</h2>
+          <p id="detail">If this page stays here, reload it or use the source build below.</p>
+        </div>
+        <progress hidden max="100" aria-label="Installation progress"></progress>
+        <div class="actions">
+          <button id="primary" hidden type="button">Connect board</button>
+          <button id="cancel" hidden type="button">Disconnect</button>
+        </div>
+        <p id="hint">Use a USB data cable and a desktop browser with Web Serial.</p>
+      </div>
+      <figure>
+        <img src="xiao.svg" width="500" height="440" alt="XIAO ESP32-C6 with USB-C at the top and the user LED just below the right-hand button.">
+        <figcaption>Seeed Studio XIAO ESP32-C6</figcaption>
+      </figure>
+    </section>
+    <section class="guide" aria-labelledby="after">
+      <h2 id="after">After installation</h2>
+      <ol>
+        <li><h3>Run the Swift app</h3>Download the <a href="https://github.com/meech-ward/AsyncCoreBluetoothExample/archive/SOURCE_REF.zip">example project</a>. Open the Xcode project and run <strong>NearbyExample</strong> on your Mac.</li>
+        <li><h3>Find the board</h3>Choose <strong>Start Scanning</strong>, allow Bluetooth and select <code>NimBLE_GATT</code>. One device can connect at a time.</li>
+        <li><h3>Try both directions</h3>Enable <strong>Last reading</strong> for simulated beats per minute. Use <strong>Turn On</strong> and <strong>Turn Off</strong> to check the user LED.</li>
+      </ol>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/meech-ward/AsyncCoreBluetoothExample/tree/SOURCE_REF/Firmware">Build from source ↗</a>
+    <a href="manifest.json">Firmware manifest</a>
+    <a href="notices.txt">Licenses</a>
+  </footer>
+</body>
+</html>

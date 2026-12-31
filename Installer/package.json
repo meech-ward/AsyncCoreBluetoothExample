@@ -1,0 +1,8 @@
+{
+  "name": "nearby-installer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@espressif/esptool-js": "0.8.3"
+  }
+}

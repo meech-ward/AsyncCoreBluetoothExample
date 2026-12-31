@@ -2,6 +2,8 @@
 
 Use a **bare Seeed Studio XIAO ESP32-C6 with 4 MB of flash**. The board uses its onboard antenna and active-low user LED. No phone setup, Wi-Fi credentials, sensor or expansion board is required to run the firmware. The readings are synthetic. This single-central demo allows a nearby client to operate the LED. Keep it on a test bench and leave external loads disconnected.
 
+For the quickest setup, [install the tested firmware in desktop Chrome or Edge](https://meech-ward.github.io/AsyncCoreBluetoothExample/). Use a USB data cable. Connecting resets the board. Confirm the model before you choose **Install Nearby**. This replaces the bootloader, partition table and app. Back up anything you need first. Then [run the Swift app](../README.md#run-the-app).
+
 ## Build and check
 
 From this directory, use a C++23 host compiler and Bash for the first two checks. The second needs AddressSanitizer and UndefinedBehaviorSanitizer support. For the firmware, activate ESP-IDF with its matching ESP32-C6 tools and Python environment in the same shell. The tested release is [ESP-IDF 6.1.1](https://github.com/espressif/esp-idf/releases/tag/v6.1.1) with RISC-V GCC 15.2.0. The project keeps the SDK’s GNU C++26 mode.

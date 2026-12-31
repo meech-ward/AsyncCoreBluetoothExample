@@ -35,7 +35,6 @@ jobs:
               -derivedDataPath "$RUNNER_TEMP/Nearby" -quiet build
           done
       - name: Verify the exact dependency commits
-        if: github.ref == 'refs/heads/release/2.x' || github.base_ref == 'release/2.x'
         run: |
           python3 - <<'PY'
           import json

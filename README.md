@@ -6,7 +6,7 @@ Nearby is a SwiftUI example for [AsyncCoreBluetooth](https://github.com/meech-wa
 
 ## Run the app
 
-For the full example, [flash the included firmware](Firmware/README.md) on a spare **Seeed Studio XIAO ESP32-C6 (4 MB)**. Flashing replaces its firmware. The board generates synthetic readings and uses its built-in LED. All you need is the board and a USB data cable.
+For the full example, plug a spare **Seeed Studio XIAO ESP32-C6 (4 MB)** into your computer with a USB data cable. [Install Nearby in desktop Chrome or Edge](https://meech-ward.github.io/AsyncCoreBluetoothExample/) or [build the firmware yourself](Firmware/README.md). Installation replaces the board’s firmware. The board generates synthetic readings and uses its built-in LED.
 
 You can also use [another compatible peripheral](#board-profile) or open the app without a board. Building the app requires only Xcode.
 
