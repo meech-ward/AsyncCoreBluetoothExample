@@ -53,8 +53,6 @@ For your host app, see the [Bluetooth purpose string](Nearby.xcconfig) and the [
 
 ## Verify without hardware
 
-SwiftPM and Xcode each keep a `Package.resolved`. Updating just one can leave the tests on a different Bluetooth version from the app. When you update a dependency, check the [test versions](Package.resolved) and the [app versions](AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) together. [CI](.github/workflows/build.yml) checks that the packages and revisions match.
-
 Run `swift test` for the [window ownership](Tests/NearbyScreensTests/SharingTests.swift) and [packet decoding](Tests/NearbyScreensTests/ReadingTests.swift) checks. Run `swift build --product NearbyAppCheck` to compile the app entry point from SwiftPM. Launch the Xcode app bundle to use Bluetooth.
 
 To check the firmware logic and the bytes shared with Swift, run these from the repository root with Xcode and Python 3 installed.
@@ -65,6 +63,12 @@ python3 Tests/Contract/check.py
 ```
 
 The [packet examples](Tests/Contract/nearby-v1.json) exercise the firmware encoder, Swift decoder and LED command parser. Use a board to check Bluetooth delivery and the light itself.
+
+## Updating dependencies
+
+SwiftPM and Xcode each keep a `Package.resolved`. To update Bluetooth, run `swift package update asynccorebluetooth` for the tests, then update AsyncCoreBluetooth in Xcode for the app. Review the [test versions](Package.resolved) and [app versions](AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) together. [CI](.github/workflows/build.yml) checks that the packages and revisions match.
+
+**Pulling into an older clone?** If Git says it would overwrite an untracked `Package.resolved`, close Xcode. Move only the untracked files Git names outside the checkout, keeping their directories so the two files stay distinct. Pull again and compare the saved versions and revisions before discarding anything.
 
 ## License
 
