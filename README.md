@@ -64,6 +64,12 @@ python3 Tests/Contract/check.py
 
 The [packet examples](Tests/Contract/nearby-v1.json) exercise the firmware encoder, Swift decoder and LED command parser. Use a board to check Bluetooth delivery and the light itself.
 
+## Updating dependencies
+
+SwiftPM and Xcode each keep a `Package.resolved`. To update Bluetooth, run `swift package update asynccorebluetooth` for the tests, then update AsyncCoreBluetooth in Xcode for the app. Review the [test versions](Package.resolved) and [app versions](AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) together. [CI](.github/workflows/build.yml) checks that the packages and revisions match.
+
+**Pulling into an older clone?** If Git says it would overwrite an untracked `Package.resolved`, close Xcode. Move only the untracked files Git names outside the checkout, keeping their directories so the two files stay distinct. Pull again and compare the saved versions and revisions before discarding anything.
+
 ## License
 
 [MIT](LICENSE)

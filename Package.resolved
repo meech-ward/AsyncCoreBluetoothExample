@@ -1,0 +1,42 @@
+{
+  "originHash" : "9a85f2d65b6e71ea88465c00fc318d562045149eddfe848f687aea82ac00c0af",
+  "pins" : [
+    {
+      "identity" : "asynccorebluetooth",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/meech-ward/AsyncCoreBluetooth.git",
+      "state" : {
+        "revision" : "f21a6c5845b658a3aad35b5da43562415b96afbd",
+        "version" : "2.0.0"
+      }
+    },
+    {
+      "identity" : "asyncobservable",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/meech-ward/AsyncObservable.git",
+      "state" : {
+        "revision" : "71063c48c14037157cb1c0c9a708496e80078574",
+        "version" : "2.0.0"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "c423e344e9d88520855da70b8e51c38624895e8b",
+        "version" : "1.7.8"
+      }
+    },
+    {
+      "identity" : "swift-might-fail",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/might-fail/swift-might-fail.git",
+      "state" : {
+        "revision" : "72b4743466199c8ac662567f31058c13e6eb37d2",
+        "version" : "0.3.0"
+      }
+    }
+  ],
+  "version" : 3
+}
