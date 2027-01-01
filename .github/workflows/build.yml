@@ -26,28 +26,26 @@ jobs:
         run: |
           bash Firmware/check.sh
           python3 Tests/Contract/check.py
-      - run: swift test
+      - name: Check that the app and its tests use the same dependencies
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          def packages(path):
+              return {p["identity"]: p for p in json.loads(Path(path).read_text())["pins"]}
+
+          tests = packages("Package.resolved")
+          app = packages("AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
+          for name in sorted(tests.keys() | app.keys()):
+              if tests.get(name) != app.get(name):
+                  raise SystemExit(f"Update both Package.resolved files for {name}")
+          PY
+      - run: swift test --force-resolved-versions
       - name: Build the signed Mac app and the iOS Simulator app
         run: |
           for target in macOS "iOS Simulator"; do
             xcodebuild -project AsyncCoreBluetoothExample.xcodeproj -scheme NearbyExample \
               -configuration Release -destination "generic/platform=$target" \
-              -derivedDataPath "$RUNNER_TEMP/Nearby" -quiet build
+              -derivedDataPath "$RUNNER_TEMP/Nearby" -onlyUsePackageVersionsFromResolvedFile -quiet build
           done
-      - name: Verify the exact dependency commits
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          expected = {
-              "AsyncObservable": "71063c48c14037157cb1c0c9a708496e80078574",
-              "AsyncCoreBluetooth": "f21a6c5845b658a3aad35b5da43562415b96afbd",
-          }
-          for lock in ['Package.resolved', 'AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved']:
-              pins = {p["identity"]: p for p in json.loads(Path(lock).read_text())["pins"]}
-              for name, sha in expected.items():
-                  pin = pins[name.lower()]
-                  if pin["location"] != f"https://github.com/meech-ward/{name}.git" or pin["state"] != {"version": "2.0.0", "revision": sha}:
-                      raise SystemExit(f"Unexpected dependency in {lock}: {pin}")
-                  print(lock, name, sha)
-          PY

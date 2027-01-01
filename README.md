@@ -53,6 +53,8 @@ For your host app, see the [Bluetooth purpose string](Nearby.xcconfig) and the [
 
 ## Verify without hardware
 
+SwiftPM and Xcode each keep a `Package.resolved`. Updating just one can leave the tests on a different Bluetooth version from the app. When you update a dependency, check the [test versions](Package.resolved) and the [app versions](AsyncCoreBluetoothExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) together. [CI](.github/workflows/build.yml) checks that the packages and revisions match.
+
 Run `swift test` for the [window ownership](Tests/NearbyScreensTests/SharingTests.swift) and [packet decoding](Tests/NearbyScreensTests/ReadingTests.swift) checks. Run `swift build --product NearbyAppCheck` to compile the app entry point from SwiftPM. Launch the Xcode app bundle to use Bluetooth.
 
 To check the firmware logic and the bytes shared with Swift, run these from the repository root with Xcode and Python 3 installed.
