@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/meech-ward/AsyncCoreBluetooth.git",
       "state" : {
-        "revision" : "f21a6c5845b658a3aad35b5da43562415b96afbd",
-        "version" : "2.0.0"
+        "revision" : "a2193b0fc381d2cf1897647ee843b48371ec71e3",
+        "version" : "2.0.1"
       }
     },
     {
